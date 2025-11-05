@@ -4,8 +4,8 @@
 import { UserRole } from "./user-role.enum";
 export interface UserModel {
     id: string
-    name: string;
+    nombres: string;
     email: string;
-    role: UserRole
-    token: string;
+    pass:string;
+    role: UserRole;
 }

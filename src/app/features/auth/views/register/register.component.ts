@@ -31,9 +31,9 @@ export class RegisterComponent implements OnInit {
 
   ngOnInit(): void {
     this.registerForm = this.fb.group({
-      names: ['', [Validators.required, Validators.minLength(3)]],
+      nombres: ['', [Validators.required, Validators.minLength(3)]],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(8)]],
+    pass: ['', [Validators.required, Validators.minLength(8)]],
       confirmPassword: ['', Validators.required],
       rol: [UserRole.Acuicultor, Validators.required] 
     }, { validators: passwordMatchValidator });

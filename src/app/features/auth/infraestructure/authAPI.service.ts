@@ -1,84 +1,58 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, BehaviorSubject } from 'rxjs';
-import { mergeMap, tap, map } from 'rxjs/operators';
+import { Observable, BehaviorSubject, of } from 'rxjs';
 import { IAuthRepository, RegisterData } from '../domain/models/iauth.repository';
 import { UserModel } from '../domain/models/user.model';
 import { CredentialModel } from '../domain/models/credential.model';
+import { UserRole } from '../domain/models/user-role.enum';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthAPIService implements IAuthRepository {
 
-  private readonly API_URL = 'https://piguatech-back.namixcode.cc/auth';
-  
-  //  emitir el usuario actual
+  // 🔹 Simular un usuario actual sin necesidad de token
   private currentUserSubject = new BehaviorSubject<UserModel | null>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
 
-  constructor(private http: HttpClient) {
-    if (typeof window !== 'undefined' && localStorage) {
-      const stored = localStorage.getItem('user');
-      if (stored) {
-        this.currentUserSubject.next(JSON.parse(stored));
-      }
-    }
+  constructor() {
+    // Si quieres arrancar la app con un usuario por defecto (opcional):
+    const defaultUser: UserModel = {
+      id: '1',
+      nombres: 'Supervisor Demo',
+      email: 'acuicultors1@demo.com',
+      pass:"12345678",
+      role: UserRole.Acuicultor
+    };
+    this.currentUserSubject.next(defaultUser);
   }
 
+  // 🔹 Ya no hace llamada HTTP — solo simula registro
   register(data: RegisterData): Observable<UserModel> {
-    const payload = {
-      full_name: data.names,
+    const newUser: UserModel = {
+      id: '2',
+      nombres: data.nombres,
       email: data.email,
-      password: data.password,
-      confirm_password: data.password, 
+         pass:data.password,
       role: data.rol
     };
-    return this.http.post<{ msg: string }>(`${this.API_URL}/register`, payload).pipe(
-      mergeMap(() => this.login({ email: data.email, password: data.password }))
-    );
+    this.currentUserSubject.next(newUser);
+    return of(newUser);
   }
 
+  // 🔹 Ya no hace login real — solo simula usuario autenticado
   login(credentials: CredentialModel): Observable<UserModel> {
-    return this.http.post<{ access_token: string, token_type: string }>(
-      `${this.API_URL}/login`,
-      credentials
-    ).pipe(
-      mergeMap(response => {
-        return this.http.get<any>(`${this.API_URL}/profile`, {
-          headers: { Authorization: `Bearer ${response.access_token}` }
-        }).pipe(
-          tap(profileResp => {
-            const user = profileResp.user;
-            const userData: UserModel = {
-              id: user.user_id?.toString() ?? '',
-              name: user.full_name ?? '',
-              email: user.email,
-              role: user.role,
-              token: response.access_token
-            };
-            localStorage.setItem('user', JSON.stringify(userData));
-            // Actualizar para notificar cambio de usuario
-            this.currentUserSubject.next(userData);
-          }),
-          map(profileResp => {
-            const user = profileResp.user;
-            return {
-              id: user.user_id?.toString() ?? '',
-              name: user.full_name ?? '',
-              email: user.email,
-              role: user.role,
-              token: response.access_token
-            } as UserModel;
-          })
-        );
-      })
-    );
+    const mockUser: UserModel = {
+      id: '1',
+      nombres: 'Usuario Demo',
+      email: credentials.email,
+         pass:credentials.password,
+      role: UserRole.Supervisor,
+    };
+    this.currentUserSubject.next(mockUser);
+    return of(mockUser);
   }
 
   logout(): void {
-    localStorage.removeItem('user');
-    // no hay usuario logueado
     this.currentUserSubject.next(null);
   }
 

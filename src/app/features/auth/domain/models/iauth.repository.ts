@@ -4,7 +4,7 @@ import { UserRole } from "./user-role.enum";
 import { CredentialModel } from "./credential.model";
 
 export interface RegisterData{
-    names: string
+    nombres: string
     email : string
     password: string
     rol: UserRole
